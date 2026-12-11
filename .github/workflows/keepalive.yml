@@ -1,0 +1,15 @@
+name: Keepalive
+on:
+  schedule: [{ cron: "0 12 1,15 * *" }]
+  workflow_dispatch:
+permissions:
+  actions: write
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    steps:
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          for id in $(gh api repos/${{ github.repository }}/actions/workflows --jq '.workflows[] | select(.state != "disabled_manually") | .id'); do
+            gh api -X PUT repos/${{ github.repository }}/actions/workflows/$id/enable
+          done
