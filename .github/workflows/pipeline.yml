@@ -61,6 +61,12 @@ jobs:
           echo "SUPABASE_SERVICE_KEY=$(printenv SUPABASE_SERVICE_KEY | tr -d '\n\r')" >> $GITHUB_ENV
           echo "OPENROUTER_API_KEY=$(printenv OPENROUTER_API_KEY | tr -d '\n\r')" >> $GITHUB_ENV
 
+      # Si el lector de INCIDecoder o el validador INCI se rompen (por ejemplo, porque el
+      # sitio cambió), el job para acá, antes de escribir nada en la base.
+      - name: Tests del scraper
+        working-directory: repo
+        run: pip install pytest && python3 -m pytest tests -q
+
       - name: discover_new (INCIDecoder)
         if: ${{ !inputs.skip_discover }}
         working-directory: repo
@@ -75,6 +81,11 @@ jobs:
         if: ${{ !inputs.skip_images }}
         working-directory: repo
         run: python3 scrape_images.py --delay 1 --workers 2
+
+      # Falla el job (y GitHub manda el mail) si entró texto de scraping a la base.
+      - name: Control de calidad
+        working-directory: repo
+        run: python3 quality_check.py
 
       - name: Guardar estado en repo privado
         if: always()

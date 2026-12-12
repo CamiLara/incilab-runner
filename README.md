@@ -19,6 +19,13 @@ GitHub Actions runner for the InciLab data pipeline.
 
 ## How it works
 
+**Quality gates (Dec 2026).** `pipeline.yml` runs the scraper tests (`pytest tests`) before
+discovering products, so a broken INCIDecoder parser stops the job before anything is
+written. Both `pipeline.yml` and `ingredients.yml` end with `quality_check.py`, which fails
+the job (GitHub emails the failure) if scraping text such as "READ ALL THE GEEKY DETAILS …
+>>" reached `products_cache` or `ingredients`. In `ingredients.yml` it is the last step on
+purpose, so a failure does not stop the enrichment steps.
+
 Each workflow clones the private `incilab-enrich` repo at runtime and runs scripts from it. **To update pipeline logic, push to `incilab-enrich` — no changes needed here.**
 
 **All workflows live in this repo and nowhere else.** `incilab-enrich` used to carry its own

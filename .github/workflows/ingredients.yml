@@ -56,6 +56,12 @@ jobs:
         working-directory: repo
         run: python3 incilab_seed.py --task routine_tips --locale es --workers 6 --limit 400
 
+      # Último a propósito: si falla, el job queda rojo (y llega el mail) sin frenar los
+      # pasos de arriba.
+      - name: Control de calidad
+        working-directory: repo
+        run: python3 quality_check.py
+
       - name: Guardar estado en repo privado
         if: always()
         working-directory: repo
