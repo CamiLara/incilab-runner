@@ -1,0 +1,50 @@
+# Aplica las migraciones de incilab-db (Supabase) en producción.
+#
+# Vive acá y no en incilab-db porque GitHub solo permite "Required reviewers" en entornos de
+# repos públicos con el plan gratis, e incilab-db es privado. Mismo patrón que el enrich:
+# este repo público clona el privado con PRIVATE_REPO_TOKEN.
+#
+#   Actions → "Base de datos: aplicar migraciones" → Run workflow
+#   → muestra qué va a aplicar → espera la aprobación de Cami (entorno `production`)
+#   → supabase db push
+#
+# La validación de cada PR (probar todas las migraciones sobre una copia del esquema real)
+# sigue en incilab-db: no escribe en producción y no necesita aprobación.
+
+name: "Base de datos: aplicar migraciones"
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: db-production
+  cancel-in-progress: false
+
+jobs:
+  aplicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      PROJECT_REF: ezabfbaezhfkcgaqhtrt
+    steps:
+      - name: Clonar incilab-db
+        run: git clone --depth 1 "https://x-access-token:${{ secrets.PRIVATE_REPO_TOKEN }}@github.com/CamiLara/incilab-db.git" db
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.95.4
+
+      - name: Conectar con el proyecto
+        working-directory: db
+        run: supabase link --project-ref "$PROJECT_REF"
+
+      - name: Qué se va a aplicar
+        working-directory: db
+        run: supabase db push --dry-run
+
+      - name: Aplicar en producción
+        working-directory: db
+        run: supabase db push --yes
