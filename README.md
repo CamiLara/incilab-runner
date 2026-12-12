@@ -16,6 +16,7 @@ GitHub Actions runner for the InciLab data pipeline.
 | `dedupe_audit.yml` | Weekly (Mon 6am) | Automatic + manual | Report-only duplicate audit (`dedupe_audit --dry-run --notify`): table in the run summary, JSON as artifact, notification to founders if there are undecided groups. Writes nothing |
 | `search_noise.yml` | Daily (4:30am) | Automatic + manual | Hides (`activo=false`) gibberish searches in `search_queries` and the brandless junk product the search fallback may have created from one, so it never reaches "Trending ahora". No LLM, reversible. Inputs: `dry_run`, `since_days` (default 7; 3650 = full history) |
 | `ground-truth-backfill.yml` | On demand | Manual only | Applies `data/ground_truth.json` to rows already in `ingredients`, then chains `--task scores`. Input: `dry_run` (default true) |
+| `db.yml` | On demand | Manual only, **waits for Cami's approval** | Applies pending `incilab-db` migrations (`supabase db push`). Lives here, not in the private `incilab-db`, because GitHub's free plan only offers required reviewers on public repos. Shows the dry-run, then waits on the `production` environment (reviewer: Cami, `main` only). Needs repo secrets `SUPABASE_ACCESS_TOKEN` and `SUPABASE_DB_PASSWORD`, and `PRIVATE_REPO_TOKEN` with access to `incilab-db` |
 
 ## How it works
 
