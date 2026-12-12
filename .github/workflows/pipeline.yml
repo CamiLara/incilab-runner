@@ -82,6 +82,14 @@ jobs:
         working-directory: repo
         run: python3 scrape_images.py --delay 1 --workers 2
 
+      # Recuadro del envase en la foto (image_bbox), para que la web haga zoom al producto.
+      # Va después de scrape_images porque mide las fotos que ese paso acaba de subir. Solo
+      # toca filas con image_bbox vacío; --limit cuida el egress de Storage.
+      - name: backfill_image_bbox
+        if: ${{ !inputs.skip_images }}
+        working-directory: repo
+        run: python3 backfill_image_bbox.py --limit 1000 --workers 4
+
       # Falla el job (y GitHub manda el mail) si entró texto de scraping a la base.
       - name: Control de calidad
         working-directory: repo
