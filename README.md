@@ -28,6 +28,8 @@ purpose, so a failure does not stop the enrichment steps.
 
 Each workflow clones the private `incilab-enrich` repo at runtime and runs scripts from it. **To update pipeline logic, push to `incilab-enrich` — no changes needed here.**
 
+Every job starts with the same two steps: `actions/checkout` (sparse, only `.github/actions`) and the local composite action `.github/actions/preparar-enrich`, which clones `incilab-enrich` into `./repo`, sets up Python 3.11, installs `requirements.txt` (or the `requisitos` input) and strips newlines from the secrets. Change the setup there, once, not per job.
+
 **All workflows live in this repo and nowhere else.** `incilab-enrich` used to carry its own
 copies (from before the split); they were removed in Aug 2026 because they had drifted — they
 still used `actions/checkout@v4` instead of cloning, and never got the `Strip newlines from
@@ -157,5 +159,5 @@ This re-runs the LLM on all products to catch names in Korean or with non-obviou
 | `ANTHROPIC_API_KEY` | Optional — only for `enrich-full.yml` with `api_provider: anthropic` |
 | `SERPER_API_KEY` | Optional — enables the reference-image layer in `image_audit.yml` |
 
-Every workflow strips `\n\r` from its secrets before use: a trailing newline in a secret makes
+`preparar-enrich` strips `\n\r` from every secret the jobs use (Supabase, OpenRouter, Anthropic, Serper) before any script runs: a trailing newline in a secret makes
 `requests` raise `InvalidHeader` on the `Authorization` header of every call.

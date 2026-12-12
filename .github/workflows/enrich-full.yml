@@ -77,26 +77,12 @@ jobs:
       API_PROVIDER: ${{ inputs.api_provider || 'openrouter' }}
       ENRICH_MODEL: ${{ inputs.model }}
     steps:
-      - name: Clone private repo
-        run: git clone https://x-access-token:${{ secrets.PRIVATE_REPO_TOKEN }}@github.com/CamiLara/incilab-enrich.git repo
-
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@v5
         with:
-          python-version: '3.11'
-
-      - name: Instalar dependencias
-        working-directory: repo
-        run: pip install -r requirements.txt
-
-      # Igual que el resto de los workflows: un \n al final de un secret rompe
-      # el header Authorization con InvalidHeader en cada request.
-      - name: Strip newlines from secrets
-        run: |
-          echo "SUPABASE_URL=$(printenv SUPABASE_URL | tr -d '\n\r')" >> $GITHUB_ENV
-          echo "SUPABASE_PROJECT_ID=$(printenv SUPABASE_PROJECT_ID | tr -d '\n\r')" >> $GITHUB_ENV
-          echo "SUPABASE_SECRET_KEY=$(printenv SUPABASE_SECRET_KEY | tr -d '\n\r')" >> $GITHUB_ENV
-          echo "OPENROUTER_API_KEY=$(printenv OPENROUTER_API_KEY | tr -d '\n\r')" >> $GITHUB_ENV
-          echo "ANTHROPIC_API_KEY=$(printenv ANTHROPIC_API_KEY | tr -d '\n\r')" >> $GITHUB_ENV
+          sparse-checkout: .github/actions
+      - uses: ./.github/actions/preparar-enrich
+        with:
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
 
       - name: Check secrets
         run: |
@@ -137,15 +123,13 @@ jobs:
       SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
       INPUT_FILE: ingredients_enriched_v3.jsonl
     steps:
-      - name: Clone private repo
-        run: git clone https://x-access-token:${{ secrets.PRIVATE_REPO_TOKEN }}@github.com/CamiLara/incilab-enrich.git repo
-
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@v5
         with:
-          python-version: '3.11'
-
-      - name: Instalar dependencias
-        run: pip install supabase
+          sparse-checkout: .github/actions
+      - uses: ./.github/actions/preparar-enrich
+        with:
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          requisitos: supabase
 
       - name: Download all shard artifacts
         uses: actions/download-artifact@v4
