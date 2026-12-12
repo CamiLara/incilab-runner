@@ -1,0 +1,40 @@
+# Preparación común de todos los jobs: clona incilab-enrich en ./repo, instala Python y las
+# dependencias, y saca los saltos de línea de los secretos (un \n al final de un secreto rompe
+# el header Authorization con InvalidHeader en cada request). Antes cada job repetía estos
+# cuatro pasos (~18 líneas × 19 jobs).
+name: Preparar incilab-enrich
+description: Clona incilab-enrich, instala Python 3.11 y dependencias, y limpia los secretos
+
+inputs:
+  token:
+    description: PRIVATE_REPO_TOKEN, para clonar el repo privado
+    required: true
+  requisitos:
+    description: Argumentos de pip install (por defecto, requirements.txt del enrich)
+    default: -r requirements.txt
+
+runs:
+  using: composite
+  steps:
+    - name: Clonar incilab-enrich
+      shell: bash
+      run: git clone https://x-access-token:${{ inputs.token }}@github.com/CamiLara/incilab-enrich.git repo
+
+    - uses: actions/setup-python@v6
+      with:
+        python-version: '3.11'
+
+    - name: Instalar dependencias
+      shell: bash
+      working-directory: repo
+      run: pip install ${{ inputs.requisitos }}
+
+    - name: Limpiar saltos de línea de los secretos
+      shell: bash
+      run: |
+        for v in SUPABASE_URL SUPABASE_SERVICE_KEY SUPABASE_SECRET_KEY SUPABASE_PROJECT_ID \
+                 OPENROUTER_API_KEY ANTHROPIC_API_KEY SERPER_API_KEY; do
+          if [ -n "${!v:-}" ]; then
+            echo "$v=$(printf '%s' "${!v}" | tr -d '\n\r')" >> "$GITHUB_ENV"
+          fi
+        done
