@@ -52,7 +52,7 @@ is deliberate — the OpenRouter free-tier quota is shared across every workflow
 
 ## `ground-truth-backfill.yml` — correcting rows already in the table
 
-`sanitize_ing()` in `incilab_seed.py` applies the regulatory ground truth to everything
+`sanitize_ing()` in `incilab-enrich/tasks/ingredientes.py` applies the regulatory ground truth to everything
 enriched from now on. This workflow is for the rows that were already there — enriched
 when the curated lists were smaller, or with `endocrine_disruptor` decided by the LLM
 rather than by a regulator. **No LLM involved**: it is a pure transformation against
