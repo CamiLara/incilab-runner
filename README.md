@@ -6,7 +6,7 @@ GitHub Actions runner for the InciLab data pipeline.
 
 | Workflow | Schedule | Trigger | Description |
 |----------|----------|---------|-------------|
-| `pipeline.yml` | Every 3 days | Automatic + manual | Discover products → scrape images → ingredients → categories → reviews → rescore → moderate_content (independent job — content moderation safety-net sweep, see below) |
+| `pipeline.yml` | Every 3 days | Automatic + manual | Discover products → scrape images → image_bbox (product box in its photo) → ingredients → categories → reviews → rescore → moderate_content (independent job — content moderation safety-net sweep, see below) |
 | `ingredients.yml` | Daily | Automatic + manual | Fill new ingredients from user searches |
 | `categories.yml` | On demand | Manual only | Reclassify `product_category` in `products_cache` using LLM. Input: `force` (bool) — if true, reclassifies all products including those already categorized |
 | `rescore.yml` | On demand | Manual only | Recalculate dermico/eco/eficacia scores with algorithm v2 |
