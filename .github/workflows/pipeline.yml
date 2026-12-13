@@ -2,7 +2,10 @@ name: InciLab Data Pipeline
 
 on:
   schedule:
-    - cron: '0 4 */3 * *'   # cada 3 días a las 4am UTC
+    # Cada 3 días a las 6:00 UTC (3:00 de Chile). GitHub atrasa los programados de este repo
+    # entre media hora y 15 horas (el 13-12 partió a las 18:50 UTC); con 6:00 el peor caso
+    # cae de noche en Chile y no a media tarde, cuando más se usa la app.
+    - cron: '0 6 */3 * *'
   workflow_dispatch:
     inputs:
       skip_discover:
@@ -275,9 +278,11 @@ jobs:
         with:
           token: ${{ secrets.PRIVATE_REPO_TOKEN }}
 
+      # Solo escribe los productos cuyo puntaje cambió, en lotes de 500 por llamada a
+      # rescore_lote (incilab-db). --workers solo calcula; la escritura va de a un lote.
       - name: rescore v2
         working-directory: repo
-        run: python3 rescore.py --workers 6
+        run: python3 rescore.py --workers 6 --batch-size 500
 
   moderate_content:
     runs-on: ubuntu-latest
