@@ -33,7 +33,8 @@ runs:
       shell: bash
       run: |
         for v in SUPABASE_URL SUPABASE_SERVICE_KEY SUPABASE_SECRET_KEY SUPABASE_PROJECT_ID \
-                 OPENROUTER_API_KEY ANTHROPIC_API_KEY SERPER_API_KEY; do
+                 OPENROUTER_API_KEY ANTHROPIC_API_KEY SERPER_API_KEY \
+                 GEMINI_API_KEY CEREBRAS_API_KEY GROQ_API_KEY; do
           if [ -n "${!v:-}" ]; then
             echo "$v=$(printf '%s' "${!v}" | tr -d '\n\r')" >> "$GITHUB_ENV"
           fi
