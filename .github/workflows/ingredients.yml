@@ -39,7 +39,9 @@ jobs:
 
       - name: Seed ingredients nuevos
         working-directory: repo
-        run: python3 incilab_seed.py --task ingredients
+        # Solo productos de los últimos 4 días (uno de margen por si GitHub atrasa o se
+        # salta una corrida). El pipeline, cada 3 días, revisa el catálogo entero.
+        run: python3 incilab_seed.py --task ingredients --productos-desde-dias 4
 
       - name: Rellenar ingredientes sin description_es (400 por run)
         working-directory: repo
@@ -55,7 +57,8 @@ jobs:
       # pasos de arriba.
       - name: Control de calidad
         working-directory: repo
-        run: python3 quality_check.py
+        # Esta corrida no toca products_cache: revisar solo ingredientes.
+        run: python3 quality_check.py --sin-productos
 
       - name: Guardar estado en repo privado
         if: always()

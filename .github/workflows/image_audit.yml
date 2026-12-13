@@ -21,6 +21,8 @@ env:
   SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
   SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
   OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+  # Gemini lee imágenes y tiene cupo propio: va antes que los :free de OpenRouter.
+  GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
   # Opcional: habilita la capa de imagen de referencia (busca en Google cómo se ve el
   # producto y compara por perceptual hash). Si el secret no existe, esa capa se saltea
   # sola y el resto funciona igual. OJO: es la misma clave que usa incilab-web-api para

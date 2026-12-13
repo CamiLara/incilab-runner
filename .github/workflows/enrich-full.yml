@@ -16,11 +16,16 @@ on:
         required: false
         default: ''
         type: string
-  schedule:
-    # Cron no expresa "primer domingo": si se restringen día-del-mes Y día-de-semana
-    # se combinan con OR, no con AND. Así que dispara todos los domingos y el guard
-    # del primer paso corta los que no caen en los primeros 7 días del mes.
-    - cron: '0 2 * * 0'
+  # Programación apagada el 2026-12-13. Reclasificaba TODOS los ingredientes cada mes
+  # aunque no hubiera nada nuevo: pisaba datos buenos con lo que el modelo respondiera ese
+  # día, y el 2026-12-06 la carga masiva cortó por statement timeout. Lo nuevo y lo
+  # incompleto ya lo cubren la siembra y fill_empty diarios. Queda para lanzarlo a mano.
+  #
+  # schedule:
+  #   # Cron no expresa "primer domingo": si se restringen día-del-mes Y día-de-semana
+  #   # se combinan con OR, no con AND. Así que dispara todos los domingos y el guard
+  #   # del primer paso corta los que no caen en los primeros 7 días del mes.
+  #   - cron: '0 2 * * 0'
 
 # Comparte grupo con ingredients.yml/pipeline.yml/retry.yml. No es por el push de
 # estado (este workflow no escribe en el repo) sino por la tabla `ingredients`:
