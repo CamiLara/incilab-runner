@@ -128,6 +128,14 @@ jobs:
         working-directory: repo
         run: python3 incilab_seed.py --task fill_empty --workers 6 --limit 2000
 
+      # Guardar ingredientes solo los anota en warn_tags_pendientes (migración
+      # 20261214000000_warn_tags_en_cola de incilab-db); acá se recalculan las
+      # etiquetas de los productos que los llevan, por tramos.
+      - name: Recalcular warn_tags pendientes
+        if: ${{ !cancelled() }}
+        working-directory: repo
+        run: python3 incilab_seed.py --task warn_tags
+
       - name: Guardar estado en repo privado
         if: always()
         working-directory: repo
