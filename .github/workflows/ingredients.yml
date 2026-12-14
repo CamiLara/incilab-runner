@@ -47,6 +47,14 @@ jobs:
         working-directory: repo
         run: python3 incilab_seed.py --task fill_empty --limit 400
 
+      # Guardar ingredientes solo los anota en warn_tags_pendientes (migración
+      # 20261214000000_warn_tags_en_cola de incilab-db); acá se recalculan las
+      # etiquetas de los productos que los llevan, por tramos.
+      - name: Recalcular warn_tags pendientes
+        if: ${{ !cancelled() }}
+        working-directory: repo
+        run: python3 incilab_seed.py --task warn_tags
+
       # routine_tips no tenía ningún paso automático (ni para es) — quedaba manual.
       # Mismo presupuesto que description_* de arriba: 400 ingredientes por idioma por día.
       - name: Rellenar tip_rutina_es (400 por run)
