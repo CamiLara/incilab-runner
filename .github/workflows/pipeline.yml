@@ -136,6 +136,13 @@ jobs:
         working-directory: repo
         run: python3 incilab_seed.py --task warn_tags
 
+      # ingredient_vocab (páginas de ingrediente de la web) es una vista materializada y
+      # no se refresca sola: migración 20261215000000_refrescar_ingredient_vocab de incilab-db.
+      - name: Refrescar vocabulario de ingredientes
+        if: ${{ !cancelled() }}
+        working-directory: repo
+        run: python3 incilab_seed.py --task vocab
+
       - name: Guardar estado en repo privado
         if: always()
         working-directory: repo
